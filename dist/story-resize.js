@@ -1,4 +1,3 @@
-let resizeObserver;
 function isStoryResizeMessage(value) {
   return typeof value === "object" && value !== null && "context" in value && value.context === "iframe.resize";
 }
@@ -12,35 +11,6 @@ function parseMessage(value) {
     return void 0;
   }
 }
-function dispatchStoryResize(storyRoot) {
-  const { width, height } = storyRoot.getBoundingClientRect();
-  const storyUrl = window.location.href;
-  const message = {
-    context: "iframe.resize",
-    width: Math.ceil(width),
-    height: Math.ceil(height),
-    href: storyUrl,
-    src: storyUrl
-  };
-  window.parent.postMessage(message, "*");
-}
-function observeRenderedStory() {
-  const storyRoot = document.getElementById("storybook-root");
-  resizeObserver?.disconnect();
-  if (!storyRoot) {
-    return;
-  }
-  dispatchStoryResize(storyRoot);
-  resizeObserver = new ResizeObserver(() => {
-    dispatchStoryResize(storyRoot);
-  });
-  resizeObserver.observe(storyRoot);
-}
-const storyResizeDecorator = (Story, context) => {
-  const renderedStory = Story(context);
-  window.requestAnimationFrame(observeRenderedStory);
-  return renderedStory;
-};
 function initStoryResizeReceiver({
   root = document,
   selector = "[data-storybook-iframe]",
@@ -67,4 +37,4 @@ function initStoryResizeReceiver({
   return () => window.removeEventListener("message", receiveStoryResize);
 }
 
-export { initStoryResizeReceiver, storyResizeDecorator };
+export { initStoryResizeReceiver };

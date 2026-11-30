@@ -1,5 +1,3 @@
-import { Decorator } from '@storybook/html';
-
 type StoryResizeMessage = {
     context: "iframe.resize";
     width: number;
@@ -12,7 +10,6 @@ type StoryResizeReceiverOptions = {
     selector?: string;
     minimumHeight?: number;
 };
-declare const storyResizeDecorator: Decorator;
 /**
  * Applies resize messages to matching Storybook iframes.
  *
@@ -20,4 +17,4 @@ declare const storyResizeDecorator: Decorator;
  */
 declare function initStoryResizeReceiver({ root, selector, minimumHeight, }?: StoryResizeReceiverOptions): () => void;
 
-export { type StoryResizeMessage, type StoryResizeReceiverOptions, initStoryResizeReceiver, storyResizeDecorator };
+export { type StoryResizeMessage, type StoryResizeReceiverOptions, initStoryResizeReceiver };

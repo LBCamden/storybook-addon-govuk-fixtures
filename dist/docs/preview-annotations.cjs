@@ -1,7 +1,5 @@
 'use strict';
 
-var storyResize = require('../story-resize.cjs');
-
 function docsTransformSource(code, ctx) {
   const { macroExport, importPath } = ctx.parameters;
   const sourceLanguage = ctx.globals.sourceLanguage;
@@ -16,7 +14,38 @@ function docsTransformSource(code, ctx) {
   }
 }
 
-const decorators = [storyResize.storyResizeDecorator];
+let resizeObserver;
+function dispatchStoryResize(storyRoot) {
+  const { width, height } = storyRoot.getBoundingClientRect();
+  const storyUrl = window.location.href;
+  const message = {
+    context: "iframe.resize",
+    width: Math.ceil(width),
+    height: Math.ceil(height),
+    href: storyUrl,
+    src: storyUrl
+  };
+  window.parent.postMessage(message, "*");
+}
+function observeRenderedStory() {
+  const storyRoot = document.getElementById("storybook-root");
+  resizeObserver?.disconnect();
+  if (!storyRoot) {
+    return;
+  }
+  dispatchStoryResize(storyRoot);
+  resizeObserver = new ResizeObserver(() => {
+    dispatchStoryResize(storyRoot);
+  });
+  resizeObserver.observe(storyRoot);
+}
+const storyResizeDecorator = (Story, context) => {
+  const renderedStory = Story(context);
+  window.requestAnimationFrame(observeRenderedStory);
+  return renderedStory;
+};
+
+const decorators = [storyResizeDecorator];
 const parameters = {
   docs: {
     source: {
