@@ -95,9 +95,15 @@ const config = {
 
 ### Resizing embedded stories
 
-The `storybook-addon-govuk-fixtures/story-resize` export contains both the
-Storybook decorator that emits `iframe.resize` messages and the receiver used
-by sites that embed Storybook:
+If you'd like to embed stories generated using this plugin within an external
+documentation  site, this package includes support for auto-resizing a storybook
+iframe to the size of the component.
+
+Stories emit an event containing information about the component's dimensions
+to the parent window.
+
+The `storybook-addon-govuk-fixtures/story-resize` module exports a helper that
+listens for this message and resizes the story iframe to match it:
 
 ```javascript
 import {
